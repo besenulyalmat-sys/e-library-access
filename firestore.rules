@@ -1,0 +1,62 @@
+rules_version = '2';
+// Правила безопасности: именно они, а не код в браузере, решают, кому что можно.
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function signedIn()   { return request.auth != null; }
+    function verified()   { return signedIn() && request.auth.token.email_verified == true; }
+    function me()         { return get(/databases/$(db)/documents/users/$(request.auth.uid)).data; }
+    function librarian()  { return verified() && me().role == 'librarian'; }
+    function activeUser() {
+      return verified() && me().status == 'active'
+        && (!('suspendedUntil' in me()) || me().suspendedUntil < request.time);
+    }
+    // База патентов доступна только магистрантам, преподавателям и библиотекарям (RBAC)
+    function roleAllows(resourceId) {
+      return resourceId != 'patents' || me().role in ['master', 'faculty', 'librarian'];
+    }
+
+    // Профили пользователей: роль и статус
+    match /users/{uid} {
+      allow read: if verified() && (request.auth.uid == uid || librarian());
+      // при первом входе можно создать только себя и только как «студент, учится»
+      allow create: if verified() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['email', 'role', 'status', 'createdAt'])
+        && request.resource.data.role == 'student'
+        && request.resource.data.status == 'active'
+        && request.resource.data.email == request.auth.token.email;
+      // сам пользователь может только принять правила или продлить свою приостановку
+      allow update: if librarian() || (verified() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['consentAt', 'suspendedUntil'])
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['suspendedUntil'])
+            || request.resource.data.suspendedUntil > request.time));
+      allow delete: if false;
+    }
+
+    // Журнал событий: только добавление, изменить или удалить нельзя никому (неотказуемость)
+    match /events/{id} {
+      allow create: if verified() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.at == request.time
+        && (request.resource.data.type == 'login'
+            || (activeUser() && roleAllows(request.resource.data.resource)));
+      allow read: if verified() && (resource.data.uid == request.auth.uid || librarian());
+      allow update, delete: if false;
+    }
+
+    // Сессии устройств
+    match /sessions/{sid} {
+      allow create: if verified() && request.resource.data.uid == request.auth.uid;
+      allow update: if verified() && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid;
+      allow read: if verified() && (resource.data.uid == request.auth.uid || librarian());
+      allow delete: if false;
+    }
+
+    // Тревоги детектора: пользователь может только создать, читает библиотекарь
+    match /alerts/{id} {
+      allow create: if verified() && request.resource.data.uid == request.auth.uid;
+      allow read: if librarian();
+      allow update, delete: if false;
+    }
+  }
+}

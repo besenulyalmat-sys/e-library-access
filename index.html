@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Электронная библиотека · демо доступа</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <b>Электронная библиотека</b>
+  <div id="who" class="who"></div>
+</header>
+
+<main>
+  <!-- Экран входа -->
+  <section id="vAuth" class="view card narrow" hidden>
+    <h1>Вход через университет</h1>
+    <p class="mute">Демонстрация: персональный вход, второй фактор, роли и журнал действий.</p>
+    <div class="tabs" role="tablist">
+      <button id="tabLogin" class="on" type="button">Вход</button>
+      <button id="tabReg" type="button">Регистрация</button>
+    </div>
+    <form id="fAuth">
+      <label for="email">Университетская почта</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="pass">Пароль</label>
+      <input id="pass" type="password" autocomplete="current-password" minlength="8" required>
+      <button class="btn" id="authBtn" type="submit">Войти</button>
+    </form>
+    <p id="authMsg" class="msg" aria-live="polite"></p>
+  </section>
+
+  <!-- Второй фактор при входе -->
+  <section id="vMfa" class="view card narrow" hidden>
+    <h1>Второй фактор</h1>
+    <p class="mute">Откройте Google Authenticator или другое приложение и введите 6-значный код.</p>
+    <form id="fMfa">
+      <label for="mfaCode">Код</label>
+      <input id="mfaCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+      <button class="btn" type="submit">Подтвердить</button>
+    </form>
+    <p id="mfaMsg" class="msg" aria-live="polite"></p>
+  </section>
+
+  <!-- Подтверждение почты -->
+  <section id="vVerify" class="view card narrow" hidden>
+    <h1>Подтвердите почту</h1>
+    <p>Мы отправили письмо на <b id="vEmail"></b>. Перейдите по ссылке из письма, затем нажмите кнопку ниже.</p>
+    <button class="btn" id="verifiedBtn" type="button">Я подтвердил(а) почту</button>
+    <button class="btn sec" id="resendBtn" type="button">Отправить письмо ещё раз</button>
+    <button class="btn sec" id="logout1" type="button">Выйти</button>
+    <p id="verifyMsg" class="msg" aria-live="polite"></p>
+  </section>
+
+  <!-- Согласие с правилами -->
+  <section id="vConsent" class="view card narrow" hidden>
+    <h1>Правила пользования</h1>
+    <p class="mute">Перед первым доступом к лицензионным ресурсам подтвердите правила.</p>
+    <label class="chk"><input type="checkbox" id="c1"> Я не передаю логин, пароль и телефон с кодами другим людям</label>
+    <label class="chk"><input type="checkbox" id="c2"> Я не скачиваю материалы массово и не использую скрипты</label>
+    <label class="chk"><input type="checkbox" id="c3"> Я согласен(на) с журналированием входов и скачиваний</label>
+    <button class="btn" id="consentBtn" type="button" disabled>Принять и продолжить</button>
+  </section>
+
+  <!-- Приложение -->
+  <section id="vApp" class="view" hidden>
+    <div id="banner" class="banner" hidden></div>
+    <nav class="tabs big">
+      <button data-t="pCat" class="on" type="button">Каталог</button>
+      <button data-t="pMe" type="button">Мои сессии и журнал</button>
+      <button data-t="pDet" type="button">Детектор</button>
+      <button data-t="pSec" type="button">Безопасность</button>
+      <button data-t="pAdm" id="admTab" type="button" hidden>Библиотекарь</button>
+    </nav>
+
+    <div id="pCat" class="pane">
+      <h2>Лицензионные ресурсы</h2>
+      <p class="mute">Каждое открытие и скачивание записывается в журнал. Некоторые базы доступны только определённым ролям.</p>
+      <div id="catalog" class="grid"></div>
+      <div class="card demo">
+        <h3>Режим демонстрации</h3>
+        <p class="mute">Покажите на защите, как система реагирует на нарушителя.</p>
+        <button class="btn sec" id="simBot" type="button">Сымитировать бота: 25 скачиваний подряд</button>
+      </div>
+    </div>
+
+    <div id="pMe" class="pane" hidden>
+      <h2>Активные сессии</h2>
+      <div id="sessions"></div>
+      <h2>Мой журнал</h2>
+      <div class="scroll"><table><thead><tr><th>Время</th><th>Действие</th><th>Ресурс</th><th>Устройство</th></tr></thead><tbody id="myLog"></tbody></table></div>
+    </div>
+
+    <div id="pDet" class="pane" hidden>
+      <h2>Оценка риска моей учётной записи</h2>
+      <div class="score"><div id="score">0</div><div class="meter"><div class="track"><i id="marker"></i></div><div class="lbl"><span>0</span><span>40</span><span>70</span><span>100</span></div></div></div>
+      <div id="verdict" class="verdict"></div>
+      <div id="rules"></div>
+    </div>
+
+    <div id="pSec" class="pane" hidden>
+      <h2>Второй фактор (TOTP)</h2>
+      <p class="mute">Подключите приложение-аутентификатор. После этого без кода с вашего телефона войти нельзя, даже зная пароль.</p>
+      <div id="mfaState"></div>
+      <div id="mfaEnroll" hidden>
+        <img id="qr" alt="QR-код для приложения-аутентификатора" width="200" height="200">
+        <p class="mute">Или введите ключ вручную: <code id="secretKey"></code></p>
+        <label for="enrollCode">Код из приложения</label>
+        <input id="enrollCode" inputmode="numeric" maxlength="6">
+        <button class="btn" id="enrollConfirm" type="button">Подключить</button>
+      </div>
+      <p id="secMsg" class="msg" aria-live="polite"></p>
+    </div>
+
+    <div id="pAdm" class="pane" hidden>
+      <h2>Тревоги детектора</h2>
+      <div class="scroll"><table><thead><tr><th>Время</th><th>Пользователь</th><th>Баллы</th><th>Сработавшие правила</th></tr></thead><tbody id="alerts"></tbody></table></div>
+      <h2>Пользователи</h2>
+      <p class="mute">Смена статуса имитирует данные из учётной системы: «выбыл» мгновенно закрывает доступ к ресурсам.</p>
+      <div class="scroll"><table><thead><tr><th>Почта</th><th>Роль</th><th>Статус</th><th>Действия</th></tr></thead><tbody id="users"></tbody></table></div>
+      <h2>Последние события</h2>
+      <div class="scroll"><table><thead><tr><th>Время</th><th>Пользователь</th><th>Действие</th><th>Ресурс</th></tr></thead><tbody id="allLog"></tbody></table></div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast" role="status" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
