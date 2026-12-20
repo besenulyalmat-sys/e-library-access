@@ -1,0 +1,55 @@
+/* Демо-режимге ғана қатысты стильдер */
+.demotag{font:700 11px Inter;font-style:normal;letter-spacing:.1em;background:#fff;color:var(--ox);padding:2px 7px;border-radius:6px;vertical-align:3px;margin-left:6px}
+.note{background:var(--warnbg);border:1px solid var(--warn);border-radius:12px;padding:12px 16px;font-size:14.5px;margin-bottom:18px}
+.note a{color:var(--ac)}
+.rolepick h1{margin-top:6px}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0 6px}
+.rolecard{display:flex;gap:12px;align-items:center;text-align:left;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font:inherit;transition:border-color .15s,transform .15s}
+.rolecard:hover{transform:translateY(-2px)}
+.rolecard.on{border-color:var(--ox2);background:var(--pale)}
+.rolecard img{width:40px;height:40px;flex:none}
+.rolecard b{display:block}.rolecard small{display:block;color:var(--mute);font-size:13px}
+.matrix th.cur,.matrix td.cur{background:var(--pale)}
+.matrix th.cur{color:var(--ox2)}
+.matrix td{text-align:center}.matrix td:first-child,.matrix th:first-child{text-align:left}
+.matrix .yes{color:var(--ok);font-weight:700}.matrix .no{color:var(--bad);font-weight:700}
+
+.atkhead{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.atkhead .btn{margin:0 0 10px}
+.atkgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px;align-items:start}
+@media(max-width:860px){.atkgrid{grid-template-columns:1fr}}
+.atklist{display:flex;flex-direction:column;gap:8px}
+.atkbtn{display:flex;gap:12px;align-items:center;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font:inherit;transition:border-color .15s,transform .15s}
+.atkbtn:hover:not(:disabled){transform:translateX(3px);border-color:var(--ox2)}
+.atkbtn:disabled{cursor:wait;opacity:.65}
+.atkbtn.on{border-color:var(--bad);opacity:1;box-shadow:0 0 0 3px var(--badbg)}
+.atkbtn img{width:40px;height:40px;flex:none}
+.atkbtn b{display:block}.atkbtn small{display:block;color:var(--mute);font-size:13px;line-height:1.35}
+.atkbtn .done{margin-left:auto;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none}
+.atkbtn.passed .done{background:var(--ok);border-color:var(--ok);box-shadow:inset 0 0 0 3px var(--bg)}
+.console{padding:18px 20px;position:sticky;top:12px}
+.conshead{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}
+.state{font:600 12px Inter;padding:4px 10px;border-radius:99px;background:var(--pale);color:var(--mute)}
+.state.run{background:var(--warnbg);color:var(--warn);animation:blink 1.2s infinite}
+.state.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.console #score{font-size:46px;transition:color .3s}
+.term{list-style:none;margin:14px 0 0;padding:12px;background:#140f11;color:#e9dfe2;border-radius:12px;font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace;min-height:220px;max-height:340px;overflow:auto}
+.term li{display:grid;grid-template-columns:70px minmax(0,1fr);gap:8px;padding:3px 0;animation:rise .25s}
+.term time{color:#8f7f85}
+.term li.bad span{color:#ff7d8a}.term li.warn span{color:#ffc163}.term li.ok span{color:#6ee0a6}
+.atkresult{margin-top:12px;padding:14px 16px;border-radius:12px;background:color-mix(in srgb,var(--ok) 13%,transparent);border:1px solid var(--ok);animation:pop .3s}
+.atkresult .acts{margin-top:8px}.atkresult .btn{margin:0}
+.phone{position:fixed;right:20px;bottom:20px;width:min(330px,calc(100vw - 32px));background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:14px 16px 16px;box-shadow:0 30px 60px -20px rgba(0,0,0,.55);z-index:40;animation:phonein .45s cubic-bezier(.2,.9,.3,1.2)}
+.phbar{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-bottom:8px}
+.phone b{display:block;font-size:16px}.phone p{margin:4px 0 0;font-size:14.5px}
+.phone .acts{display:flex;gap:8px}.phone .btn{margin-top:12px}
+.phone small{display:block;margin-top:8px;font-size:12px}
+@keyframes phonein{from{opacity:0;transform:translateY(40px) scale(.96)}to{opacity:1;transform:none}}
+@media(max-width:600px){
+  .roles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .rolecard{padding:10px;gap:8px}.rolecard img{width:32px;height:32px}
+  .rolecard b{font-size:14px}.rolecard small{font-size:12px}
+  .rolepick h1{font-size:24px}
+  .note{font-size:13.5px}
+  .term{font-size:12.5px}.term li{grid-template-columns:62px minmax(0,1fr)}
+}

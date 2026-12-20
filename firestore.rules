@@ -1,60 +1,152 @@
 rules_version = '2';
-// Правила безопасности: именно они, а не код в браузере, решают, кому что можно.
+// Қауіпсіздік ережелері: кімге не рұқсат екенін браузердегі код емес, дәл осылар шешеді.
+//
+// Негізгі идея: құпиясөз жеткіліксіз. Әр құрылғы өз құпия кілтін сақтайды,
+// ал базада тек оның SHA-256 хеші жатады. Жүктеуге, жаңа құрылғыларды растауға және
+// қолжетімділікті кері шақыруға тек сенімді құрылғы құқылы: ол мұны кілтті сол пакеттегі
+// жабық proofs коллекциясына жазу арқылы дәлелдейді. Кілттерді ешкім оқи алмайды.
 service cloud.firestore {
   match /databases/{db}/documents {
 
     function signedIn()   { return request.auth != null; }
     function verified()   { return signedIn() && request.auth.token.email_verified == true; }
-    function me()         { return get(/databases/$(db)/documents/users/$(request.auth.uid)).data; }
+    function uid()        { return request.auth.uid; }
+    function me()         { return get(/databases/$(db)/documents/users/$(uid())).data; }
     function librarian()  { return verified() && me().role == 'librarian'; }
     function activeUser() {
-      return verified() && me().status == 'active'
+      return me().status == 'active'
         && (!('suspendedUntil' in me()) || me().suspendedUntil < request.time);
     }
-    // База патентов доступна только магистрантам, преподавателям и библиотекарям (RBAC)
     function roleAllows(resourceId) {
-      return resourceId != 'patents' || me().role in ['master', 'faculty', 'librarian'];
+      return !(resourceId in ['patents', 'scopus']) || me().role in ['master', 'faculty', 'librarian'];
     }
+    // Осы пакетте жазылған сенімді құрылғы дәлелі
+    function proofOk(pid) {
+      let p = getAfter(/databases/$(db)/documents/users/$(uid())/proofs/$(pid));
+      return p != null && p.data.at == request.time;
+    }
+    function deviceDoc(h) { return get(/databases/$(db)/documents/users/$(uid())/devices/$(h)); }
 
-    // Профили пользователей: роль и статус
-    match /users/{uid} {
-      allow read: if verified() && (request.auth.uid == uid || librarian());
-      // при первом входе можно создать только себя и только как «студент, учится»
-      allow create: if verified() && request.auth.uid == uid
+    // ---------- Профильдер ----------
+    match /users/{u} {
+      allow read: if verified() && (uid() == u || librarian());
+      allow create: if verified() && uid() == u
         && request.resource.data.keys().hasOnly(['email', 'role', 'status', 'createdAt'])
         && request.resource.data.role == 'student'
         && request.resource.data.status == 'active'
         && request.resource.data.email == request.auth.token.email;
-      // сам пользователь может только принять правила или продлить свою приостановку
-      allow update: if librarian() || (verified() && request.auth.uid == uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['consentAt', 'suspendedUntil'])
+      allow update: if librarian() || (verified() && uid() == u
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['consentAt', 'suspendedUntil', 'firstDeviceAt', 'recoveryAt', 'recoveryProof'])
+        // тоқтатуды тек ұзартуға болады
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['suspendedUntil'])
-            || request.resource.data.suspendedUntil > request.time));
+            || request.resource.data.suspendedUntil > request.time)
+        // «алғашқы құрылғы» бір рет белгіленеді
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['firstDeviceAt'])
+            || (!('firstDeviceAt' in resource.data) && request.resource.data.firstDeviceAt == request.time))
+        // жаңа қалпына келтіру кодтарын тек сенімді құрылғы шығарады
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['recoveryAt'])
+            || (request.resource.data.recoveryAt == request.time && proofOk(request.resource.data.recoveryProof)) )
+        );
       allow delete: if false;
+
+      // ---------- Құрылғылар ----------
+      match /devices/{h} {
+        allow read: if verified() && (uid() == u || librarian());
+        allow create: if verified() && uid() == u
+          && request.resource.data.keys().hasOnly(['label', 'os', 'browser', 'tz', 'state', 'via', 'createdAt', 'lastSeen', 'rc', 'proof'])
+          && request.resource.data.createdAt == request.time
+          && (
+            request.resource.data.state == 'pending'
+            // тіркелгінің ең алғашқы құрылғысына бірден сенім артылады
+            || (request.resource.data.state == 'trusted' && request.resource.data.via == 'first'
+                && !('firstDeviceAt' in resource_user(u))
+                && getAfter(/databases/$(db)/documents/users/$(u)).data.firstDeviceAt == request.time)
+            // бір реттік қалпына келтіру коды
+            || (request.resource.data.state == 'trusted' && request.resource.data.via == 'recovery'
+                && rcValid(u, request.resource.data.rc))
+          );
+        allow update: if verified() && uid() == u && (
+            // мәртебені өзгертпей «соңғы рет желіде» жаңарту
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastSeen'])
+            // құрылғыға рұқсат беру, бас тарту немесе кері шақыру тек сенімді құрылғыдан
+            || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state', 'via', 'proof', 'decidedAt'])
+                && request.resource.data.state in ['trusted', 'revoked']
+                && request.resource.data.decidedAt == request.time
+                && proofOk(request.resource.data.proof))
+            // бұрын жасалған құрылғыға арналған қалпына келтіру коды
+            || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state', 'via', 'rc', 'decidedAt'])
+                && resource.data.state == 'pending' && request.resource.data.state == 'trusted'
+                && request.resource.data.via == 'recovery' && request.resource.data.decidedAt == request.time
+                && rcValid(u, request.resource.data.rc))
+          );
+        allow delete: if false;
+      }
+
+      // ---------- Дәлелдер (тек жазу, ешкімге оқуға болмайды) ----------
+      match /proofs/{pid} {
+        allow read: if false;
+        allow create: if verified() && uid() == u
+          && request.resource.data.keys().hasOnly(['key', 'at'])
+          && request.resource.data.at == request.time
+          && deviceDoc(hashing.sha256(request.resource.data.key).toHexString().lower()).data.state == 'trusted';
+        allow update, delete: if false;
+      }
+
+      // ---------- Қалпына келтіру кодтары: базада тек хештер ----------
+      match /recovery/{rh} {
+        allow read: if false;
+        allow create: if verified() && uid() == u
+          && request.resource.data.keys().hasOnly(['at', 'batch'])
+          && request.resource.data.at == request.time
+          && request.resource.data.batch == request.time
+          && getAfter(/databases/$(db)/documents/users/$(u)).data.recoveryAt == request.time;
+        allow update, delete: if false;
+      }
+      match /usedRc/{rh} {
+        allow read: if false;
+        allow create: if verified() && uid() == u
+          && exists(/databases/$(db)/documents/users/$(u)/recovery/$(rh))
+          && get(/databases/$(db)/documents/users/$(u)/recovery/$(rh)).data.batch == get(/databases/$(db)/documents/users/$(u)).data.recoveryAt;
+        allow update, delete: if false;
+      }
     }
 
-    // Журнал событий: только добавление, изменить или удалить нельзя никому (неотказуемость)
+    function resource_user(u) { return get(/databases/$(db)/documents/users/$(u)).data; }
+    function rcValid(u, rc) {
+      let rh = hashing.sha256(rc).toHexString().lower();
+      return exists(/databases/$(db)/documents/users/$(u)/recovery/$(rh))
+        && get(/databases/$(db)/documents/users/$(u)/recovery/$(rh)).data.batch == get(/databases/$(db)/documents/users/$(u)).data.recoveryAt
+        && !exists(/databases/$(db)/documents/users/$(u)/usedRc/$(rh))
+        && existsAfter(/databases/$(db)/documents/users/$(u)/usedRc/$(rh));
+    }
+
+    // ---------- Оқиғалар журналы: тек қосу (бас тартпау) ----------
     match /events/{id} {
-      allow create: if verified() && request.resource.data.uid == request.auth.uid
+      allow create: if verified() && request.resource.data.uid == uid()
         && request.resource.data.at == request.time
-        && (request.resource.data.type == 'login'
-            || (activeUser() && roleAllows(request.resource.data.resource)));
-      allow read: if verified() && (resource.data.uid == request.auth.uid || librarian());
+        && (
+          // кіру әрекеттері, соның ішінде расталмаған құрылғылардан, әрқашан жазылады
+          request.resource.data.type in ['login', 'device-pending', 'device-approved', 'device-revoked', 'not-me', 'recovery-used']
+          // ресурстарға кіру: белсенді пайдаланушы, рөл, сенімді құрылғы
+          || (request.resource.data.type in ['open', 'download']
+              && activeUser() && roleAllows(request.resource.data.resource)
+              && proofOk(request.resource.data.proof))
+        );
+      allow read: if verified() && (resource.data.uid == uid() || librarian());
       allow update, delete: if false;
     }
 
-    // Сессии устройств
+    // ---------- Сессиялар ----------
     match /sessions/{sid} {
-      allow create: if verified() && request.resource.data.uid == request.auth.uid;
-      allow update: if verified() && resource.data.uid == request.auth.uid
-        && request.resource.data.uid == request.auth.uid;
-      allow read: if verified() && (resource.data.uid == request.auth.uid || librarian());
+      allow create: if verified() && request.resource.data.uid == uid();
+      allow update: if verified() && resource.data.uid == uid() && request.resource.data.uid == uid();
+      allow read: if verified() && (resource.data.uid == uid() || librarian());
       allow delete: if false;
     }
 
-    // Тревоги детектора: пользователь может только создать, читает библиотекарь
+    // ---------- Дабылдар ----------
     match /alerts/{id} {
-      allow create: if verified() && request.resource.data.uid == request.auth.uid;
+      allow create: if verified() && request.resource.data.uid == uid();
       allow read: if librarian();
       allow update, delete: if false;
     }

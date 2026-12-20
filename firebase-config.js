@@ -1,6 +1,6 @@
 // 1. Firebase Console → Project settings → General → "Your apps" → Web app (</>)
-// 2. Скопируйте сюда объект firebaseConfig.
-// Эти ключи не секретные: защита данных обеспечивается правилами firestore.rules.
+// 2. firebaseConfig объектісін осында көшіріңіз.
+// Бұл кілттер құпия емес: деректерді firestore.rules ережелері қорғайды.
 export const firebaseConfig = {
   apiKey: "AIzaSyDWQDsmuG8BthKOXaNUMTIcAFUlne9kYLQ",
   authDomain: "cybersecurity-33fc5.firebaseapp.com",
@@ -10,10 +10,11 @@ export const firebaseConfig = {
   appId: "1:240934124189:web:8895c718a1b3e97e743274"
 };
 
-// Пороги детектора аномалий (для демонстрации занижены, чтобы их легко было превысить)
+// Аномалия детекторының шектері (көрсету үшін оңай асып кетуге болатындай төмендетілген)
 export const LIMITS = {
-  downloadsPerHour: 20,   // в реальной системе 100
-  maxSessions: 2,         // одновременных активных сессий
-  maxDevices: 3,          // разных устройств за 7 дней
-  botIntervalSec: 2       // скачивания чаще, чем раз в 2 секунды, подряд 5 раз = бот
+  downloadsPerHour: 20,   // нақты жүйеде 100
+  maxSessions: 2,         // бір мезгілдегі белсенді сессиялар
+  maxDevices: 3,          // 7 күнде әртүрлі құрылғылар
+  botIntervalSec: 2,      // 2 секундта бір реттен жиі жүктеу, қатарынан 5 рет = бот
+  sameResourceRow: 15     // бір ресурс қатарынан (нақты жүйеде шығарылымның 30 мақаласы)
 };

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кітапхана · демо-режим</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600;7..72,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html" style="color:inherit;text-decoration:none">
+    <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#fff"/><rect x="8" y="9" width="6" height="22" rx="1.5" fill="#6e1a2a"/><rect x="16" y="12" width="6" height="19" rx="1.5" fill="#b0414f"/><rect x="24.5" y="9.5" width="6" height="21" rx="1.5" fill="#6e1a2a" transform="rotate(12 27.5 20)"/><rect x="6" y="31" width="28" height="3" rx="1.5" fill="#6e1a2a"/></svg>
+    <div><b>Кітапхана <em class="demotag">ДЕМО</em></b><span>Тіркелусіз көрсетілім</span></div>
+  </a>
+  <div class="topr"><div id="who" class="who"></div><button id="themeBtn" class="themebtn" type="button"></button></div>
+</header>
+
+<main>
+  <div class="note">
+    <b>Демо-режим.</b> Мұнда нақты база жоқ: барлық пайдаланушылар мен оқиғалар осы браузерде жасалады, сондықтан ештеңені бұзу мүмкін емес. Нақты қорғанысты (сенімді құрылғылар, сервер ережелері) <a href="index.html">негізгі қосымшада</a> көруге болады.
+  </div>
+
+  <section class="rolepick">
+    <h1>Кім ретінде кіресіз?</h1>
+    <p class="mute">Рөлді бір басумен ауыстырыңыз: каталогтағы қолжетімділік пен қойындылар бірден өзгереді.</p>
+    <div id="roles" class="roles" role="radiogroup" aria-label="Рөл"></div>
+  </section>
+
+  <div class="tabs big" role="tablist">
+    <button data-t="dCat" class="on" type="button">Каталог</button>
+    <button data-t="dAtk" type="button">Шабуылдар</button>
+    <button data-t="dAdm" id="admTab" type="button">Бақылау орталығы</button>
+  </div>
+
+  <!-- Каталог -->
+  <div id="dCat" class="pane">
+    <div class="grid" id="catalog"></div>
+    <h2>Рұқсаттар матрицасы (RBAC)</h2>
+    <p class="mute">Ағымдағы рөлдің бағаны белгіленген. Сервер әр сұрауды осы кесте бойынша тексереді.</p>
+    <div class="scroll"><table class="matrix" id="matrix"></table></div>
+  </div>
+
+  <!-- Шабуылдар -->
+  <div id="dAtk" class="pane" hidden>
+    <div class="atkhead">
+      <div><h2>Шабуылды бір басумен іске қосу</h2><p class="mute">Құрбан: студент Айгерім Сейтқали. Әр шабуылда қай қорғаныс іске қосылғанын қадам-қадаммен көресіз.</p></div>
+      <button class="btn auto" id="runAll" type="button">Барлығын қатарынан</button>
+    </div>
+    <div class="atkgrid">
+      <div id="atkList" class="atklist"></div>
+      <div class="card console">
+        <div class="conshead"><b id="atkTitle">Шабуылды таңдаңыз</b><span id="atkState" class="state">күтуде</span></div>
+        <div class="score"><div id="score">0</div><div class="meter"><div class="track"><i id="marker"></i></div><div class="lbl"><span>0</span><span>40</span><span>70</span><span>100</span></div></div></div>
+        <ol id="term" class="term"></ol>
+        <div id="atkResult" class="atkresult" hidden></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Бақылау орталығы -->
+  <div id="dAdm" class="pane" hidden>
+    <div class="dashhead"><div><h2>Бақылау орталығы</h2><p class="mute">Демо деректер: 40 пайдаланушы, оқиғалар әр бірнеше секунд сайын келеді.</p></div><span class="live"><i></i>LIVE</span></div>
+    <div class="kpis">
+      <div class="kpi"><span>Пайдаланушылар</span><b id="kUsers">0</b></div>
+      <div class="kpi ok"><span>Қазір желіде</span><b id="kOnline">0</b></div>
+      <div class="kpi"><span>Тәулікте оқиға</span><b id="kEvents">0</b></div>
+      <div class="kpi bad"><span>Тәулікте дабыл</span><b id="kAlerts">0</b></div>
+      <div class="kpi warn"><span>Бұғатталған</span><b id="kSusp">0</b></div>
+    </div>
+    <div class="dgrid">
+      <div class="card"><h3>Соңғы 24 сағаттағы оқиғалар</h3><div id="chHours"></div></div>
+      <div class="card"><h3>Дабылдар себептері бойынша</h3><div id="chRules"></div></div>
+      <div class="card"><h3>Кірулер картасы</h3><p class="mute small">Жасыл: әдеттегі кірулер. Қызыл: күдікті кіру. Үзік сызық: мүмкін емес саяхат.</p><div id="map"></div></div>
+      <div class="card"><h3>Тікелей лента</h3><ul id="feed" class="feed"></ul></div>
+    </div>
+    <div class="h2row"><h2>Дабылдар</h2><button class="btn sec auto" id="csvAlerts" type="button">CSV жүктеу</button></div>
+    <div class="scroll"><table><thead><tr><th>Уақыт</th><th>Пайдаланушы</th><th>Ұпай</th><th>Себебі</th><th>Шара</th></tr></thead><tbody id="alerts"></tbody></table></div>
+    <h2>Пайдаланушылар</h2>
+    <p class="mute">«Шықты» батырмасы оқудан шығуды имитациялайды: келесі әрекеттің өзі-ақ тыйым салынады.</p>
+    <div class="scroll"><table><thead><tr><th>Аты</th><th>Рөл</th><th>Қала</th><th>Мәртебе</th><th>Әрекет</th></tr></thead><tbody id="users"></tbody></table></div>
+    <div class="h2row"><h2>Аудит журналы</h2><button class="btn sec auto" id="csvAll" type="button">CSV жүктеу</button></div>
+    <div class="scroll"><table><thead><tr><th>Уақыт</th><th>Пайдаланушы</th><th>Оқиға</th><th>Ресурс</th><th>Қала, құрылғы</th></tr></thead><tbody id="allLog"></tbody></table></div>
+  </div>
+</main>
+
+<div id="phone" class="phone" hidden role="alertdialog" aria-labelledby="phT">
+  <div class="phbar"><span>Айгерімнің телефоны</span><span id="phClock"></span></div>
+  <b id="phT">Аккаунтыңызға жаңа кіру</b>
+  <p id="phText"></p>
+  <div class="acts"><button class="btn sec" id="phYes" type="button">Бұл мен</button><button class="btn danger" id="phNo" type="button">Бұл мен емеспін</button></div>
+  <small id="phAuto" class="mute"></small>
+</div>
+<div id="toast" class="toast" role="status" hidden></div>
+<script type="module" src="demo.js"></script>
+</body>
+</html>

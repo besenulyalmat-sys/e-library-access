@@ -1,132 +1,245 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="kk">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Электронная библиотека · демо доступа</title>
+<title>Кітапхана · университеттің электрондық кітапханасы</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600;7..72,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="top">
-  <b>Электронная библиотека</b>
-  <div id="who" class="who"></div>
+  <div class="brand">
+    <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#fff"/><rect x="8" y="9" width="6" height="22" rx="1.5" fill="#6e1a2a"/><rect x="16" y="12" width="6" height="19" rx="1.5" fill="#b0414f"/><rect x="24.5" y="9.5" width="6" height="21" rx="1.5" fill="#6e1a2a" transform="rotate(12 27.5 20)"/><rect x="6" y="31" width="28" height="3" rx="1.5" fill="#6e1a2a"/></svg>
+    <div><b>Кітапхана</b><span>Университеттің электрондық кітапханасы</span></div>
+  </div>
+  <div class="topr"><div id="who" class="who"></div><button id="themeBtn" class="themebtn" type="button"></button></div>
 </header>
 
 <main>
-  <!-- Экран входа -->
-  <section id="vAuth" class="view card narrow" hidden>
-    <h1>Вход через университет</h1>
-    <p class="mute">Демонстрация: персональный вход, второй фактор, роли и журнал действий.</p>
-    <div class="tabs" role="tablist">
-      <button id="tabLogin" class="on" type="button">Вход</button>
-      <button id="tabReg" type="button">Регистрация</button>
+  <!-- Кіру -->
+  <section id="vAuth" class="view split" hidden>
+    <div class="intro">
+      <img class="introimg" src="img/hero.webp" alt="Голографиялық қалқаны бар кітапхана" width="1600" height="900">
+      <h1>Студенттер мен оқытушыларға арналған ғылыми журналдар, кітаптар және дерекқорлар</h1>
+      <p>Университет лицензиялары бойынша қолжетімділік. Кіру тек жеке: әр құрылғы расталады, әр жүктеу сіздің атыңызбен белгіленеді.</p>
+      <ul class="feat">
+        <li><img src="img/icons/document.webp" alt="" width="40" height="40"><b>12</b><span>оқу каталогындағы лицензиялық ресурс</span></li>
+        <li><img src="img/icons/role.webp" alt="" width="40" height="40"><b>4</b><span>әртүрлі құқықты рөл</span></li>
+        <li><img src="img/icons/key.webp" alt="" width="40" height="40"><b>1</b><span>бір адамға бір жеке аккаунт</span></li>
+      </ul>
     </div>
-    <form id="fAuth">
-      <label for="email">Университетская почта</label>
-      <input id="email" type="email" autocomplete="username" required>
-      <label for="pass">Пароль</label>
-      <input id="pass" type="password" autocomplete="current-password" minlength="8" required>
-      <button class="btn" id="authBtn" type="submit">Войти</button>
-    </form>
-    <p id="authMsg" class="msg" aria-live="polite"></p>
+    <div class="card">
+      <h2>Университет арқылы кіру</h2>
+      <div class="tabs" role="tablist">
+        <button id="tabLogin" class="on" type="button">Кіру</button>
+        <button id="tabReg" type="button">Тіркелу</button>
+      </div>
+      <form id="fAuth">
+        <label for="email">Университеттік пошта</label>
+        <input id="email" type="email" autocomplete="username" required>
+        <label for="pass">Құпиясөз</label>
+        <input id="pass" type="password" autocomplete="current-password" minlength="8" required>
+        <button class="btn" id="authBtn" type="submit">Кіру</button>
+      </form>
+      <button class="link" id="forgot" type="button">Құпиясөзді ұмыттыңыз ба?</button>
+      <p id="authMsg" class="msg" aria-live="polite"></p>
+      <a class="democta" href="demo.html">
+        <img src="img/icons/role.webp" alt="" width="44" height="44">
+        <span><b>Демо-режим: тіркелусіз</b><small>Студент, оқытушы және кітапханашы рөлдерін бір басумен ауыстырып, шабуылдарды іске қосыңыз</small></span>
+        <i aria-hidden="true">→</i>
+      </a>
+    </div>
   </section>
 
-  <!-- Второй фактор при входе -->
+  <!-- Екінші фактор TOTP (қосулы болса) -->
   <section id="vMfa" class="view card narrow" hidden>
-    <h1>Второй фактор</h1>
-    <p class="mute">Откройте Google Authenticator или другое приложение и введите 6-значный код.</p>
+    <h1>Екінші фактор</h1>
+    <p class="mute">Аутентификатор қосымшасындағы 6 таңбалы кодты енгізіңіз.</p>
     <form id="fMfa">
       <label for="mfaCode">Код</label>
       <input id="mfaCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
-      <button class="btn" type="submit">Подтвердить</button>
+      <button class="btn" type="submit">Растау</button>
     </form>
     <p id="mfaMsg" class="msg" aria-live="polite"></p>
   </section>
 
-  <!-- Подтверждение почты -->
+  <!-- Поштаны растау -->
   <section id="vVerify" class="view card narrow" hidden>
-    <h1>Подтвердите почту</h1>
-    <p>Мы отправили письмо на <b id="vEmail"></b>. Перейдите по ссылке из письма, затем нажмите кнопку ниже.</p>
-    <button class="btn" id="verifiedBtn" type="button">Я подтвердил(а) почту</button>
-    <button class="btn sec" id="resendBtn" type="button">Отправить письмо ещё раз</button>
-    <button class="btn sec" id="logout1" type="button">Выйти</button>
+    <h1>Поштаңызды растаңыз</h1>
+    <p>Біз хатты мына мекенжайға жібердік: <b id="vEmail"></b>. Хаттағы сілтемеге өтіп, төмендегі батырманы басыңыз.</p>
+    <button class="btn" id="verifiedBtn" type="button">Мен поштаны растадым</button>
+    <button class="btn sec" id="resendBtn" type="button">Хатты қайта жіберу</button>
+    <button class="btn sec" id="logout1" type="button">Шығу</button>
     <p id="verifyMsg" class="msg" aria-live="polite"></p>
   </section>
 
-  <!-- Согласие с правилами -->
+  <!-- Келісім -->
   <section id="vConsent" class="view card narrow" hidden>
-    <h1>Правила пользования</h1>
-    <p class="mute">Перед первым доступом к лицензионным ресурсам подтвердите правила.</p>
-    <label class="chk"><input type="checkbox" id="c1"> Я не передаю логин, пароль и телефон с кодами другим людям</label>
-    <label class="chk"><input type="checkbox" id="c2"> Я не скачиваю материалы массово и не использую скрипты</label>
-    <label class="chk"><input type="checkbox" id="c3"> Я согласен(на) с журналированием входов и скачиваний</label>
-    <button class="btn" id="consentBtn" type="button" disabled>Принять и продолжить</button>
+    <img class="art" src="img/rules.webp" alt="Қолы мен құлпы бар ережелер тізімі" width="240" height="240">
+    <h1>Пайдалану ережелері</h1>
+    <p class="mute">Лицензиялық ресурстарға алғаш кірер алдында ережелерді растаңыз.</p>
+    <label class="chk"><input type="checkbox" id="c1"> Мен логинді, құпиясөзді және құрылғыларымды басқа адамдарға бермеймін</label>
+    <label class="chk"><input type="checkbox" id="c2"> Мен материалдарды жаппай жүктемеймін және скрипттер пайдаланбаймын</label>
+    <label class="chk"><input type="checkbox" id="c3"> Кірулер, құрылғылар және жүктеулер журналға жазылуына келісемін</label>
+    <button class="btn" id="consentBtn" type="button" disabled>Қабылдау және жалғастыру</button>
   </section>
 
-  <!-- Приложение -->
+  <!-- Құрылғы растауды күтуде -->
+  <section id="vPending" class="view card narrow" hidden>
+    <div class="lockart" aria-hidden="true">
+      <img class="art" src="img/student.webp" alt="Студент кіруді телефонда растайды" width="260" height="260">
+    </div>
+    <h1>Жаңа құрылғы</h1>
+    <p>Құпиясөз дұрыс, бірақ бұл құрылғы әлі расталмаған. Жүйе бөтен құпиясөзбен кіруден осылай қорғайды.</p>
+    <div class="devcode"><span>Құрылғы коды</span><b id="pendCode">······</b><small id="pendLabel"></small></div>
+    <ol class="how">
+      <li>Бұрын кірген құрылғыңызда кітапхананы ашыңыз. Онда «Жаңа кіру» сұрауы шығады. Кодты салыстырып, «Рұқсат беру» батырмасын басыңыз.</li>
+      <li>Ескі құрылғыға қол жетпей ме? Қалпына келтіру кодтарының бірін енгізіңіз.</li>
+    </ol>
+    <form id="fRc">
+      <label for="rcCode">Қалпына келтіру коды</label>
+      <input id="rcCode" autocomplete="off" placeholder="XXXX-XXXX" maxlength="9">
+      <button class="btn sec" type="submit">Кодпен растау</button>
+    </form>
+    <p id="pendMsg" class="msg" aria-live="polite"></p>
+    <button class="btn sec" id="logout2" type="button">Шығу</button>
+  </section>
+
+  <!-- Қосымша -->
   <section id="vApp" class="view" hidden>
+    <div id="alertsTop"></div>
     <div id="banner" class="banner" hidden></div>
-    <nav class="tabs big">
+    <nav class="tabs big" aria-label="Бөлімдер">
       <button data-t="pCat" class="on" type="button">Каталог</button>
-      <button data-t="pMe" type="button">Мои сессии и журнал</button>
+      <button data-t="pSec" type="button">Қауіпсіздік <span id="pendBadge" class="badge" hidden></span></button>
+      <button data-t="pMe" type="button">Менің журналым</button>
       <button data-t="pDet" type="button">Детектор</button>
-      <button data-t="pSec" type="button">Безопасность</button>
-      <button data-t="pAdm" id="admTab" type="button" hidden>Библиотекарь</button>
+      <button data-t="pAdm" id="admTab" type="button" hidden>Кітапханашы</button>
     </nav>
 
     <div id="pCat" class="pane">
-      <h2>Лицензионные ресурсы</h2>
-      <p class="mute">Каждое открытие и скачивание записывается в журнал. Некоторые базы доступны только определённым ролям.</p>
+      <div class="hero">
+        <div>
+          <h1 id="hello">Қош келдіңіз</h1>
+          <p id="heroInfo" class="mute"></p>
+          <div class="stats" id="stats"></div>
+        </div>
+        <img class="shelf" src="img/hero.webp" alt="" width="1600" height="900">
+      </div>
+      <div class="filters">
+        <input id="search" type="search" placeholder="Іздеу: атауы, авторы, баспасы" aria-label="Каталог бойынша іздеу">
+        <div class="chips" id="chips"></div>
+      </div>
       <div id="catalog" class="grid"></div>
+      <p class="mute small">Оқу каталогы: нақты басылымдардың атаулары мысал ретінде алынған, файлдар жүктелмейді.</p>
       <div class="card demo">
-        <h3>Режим демонстрации</h3>
-        <p class="mute">Покажите на защите, как система реагирует на нарушителя.</p>
-        <button class="btn sec" id="simBot" type="button">Сымитировать бота: 25 скачиваний подряд</button>
+        <h3>Көрсету режимі</h3>
+        <p class="mute">Қорғауда жүйенің ботқа қалай ден қоятынын көрсетіңіз.</p>
+        <button class="btn sec" id="simBot" type="button">Ботты имитациялау: қатарынан 25 жүктеу</button>
       </div>
     </div>
 
-    <div id="pMe" class="pane" hidden>
-      <h2>Активные сессии</h2>
-      <div id="sessions"></div>
-      <h2>Мой журнал</h2>
-      <div class="scroll"><table><thead><tr><th>Время</th><th>Действие</th><th>Ресурс</th><th>Устройство</th></tr></thead><tbody id="myLog"></tbody></table></div>
-    </div>
-
-    <div id="pDet" class="pane" hidden>
-      <h2>Оценка риска моей учётной записи</h2>
-      <div class="score"><div id="score">0</div><div class="meter"><div class="track"><i id="marker"></i></div><div class="lbl"><span>0</span><span>40</span><span>70</span><span>100</span></div></div></div>
-      <div id="verdict" class="verdict"></div>
-      <div id="rules"></div>
-    </div>
-
     <div id="pSec" class="pane" hidden>
-      <h2>Второй фактор (TOTP)</h2>
-      <p class="mute">Подключите приложение-аутентификатор. После этого без кода с вашего телефона войти нельзя, даже зная пароль.</p>
+      <div class="panic card">
+        <img src="img/keys.webp" alt="Бір кілтті көп адамға таратады" width="140" height="140">
+        <div>
+          <h2>Аккаунтыңызға біреу кірді ме?</h2>
+          <p>Батырма барлық басқа құрылғыларды кері шақырады, олардың сеанстарын аяқтайды, кітапханашыға хабарлайды және құпиясөзді ауыстыру хатын жібереді.</p>
+        </div>
+        <button class="btn danger" id="notMe" type="button">Бұл мен емеспін: бәрін бұғаттау</button>
+      </div>
+      <h2>Құрылғылар</h2>
+      <div id="devices"></div>
+      <h2>Кірулер тарихы</h2>
+      <div class="scroll"><table><thead><tr><th>Уақыт</th><th>Оқиға</th><th>Құрылғы</th><th>Уақыт белдеуі</th></tr></thead><tbody id="loginLog"></tbody></table></div>
+      <h2>Қалпына келтіру кодтары</h2>
+      <p class="mute">Ескі құрылғы жоғалған жағдайға арналған сегіз бір реттік код. Базада тек олардың хештері сақталады, сондықтан оларды бір рет қана көрсетуге болады. Жаңа кодтар ескілерін жояды.</p>
+      <button class="btn sec auto" id="genRc" type="button">Жаңа кодтар жасау</button>
+      <div id="rcBox" hidden><div id="rcList" class="rclist"></div><button class="btn sec auto" id="copyRc" type="button">Кодтарды көшіру</button></div>
+      <h2>Екінші фактор (TOTP)</h2>
       <div id="mfaState"></div>
       <div id="mfaEnroll" hidden>
-        <img id="qr" alt="QR-код для приложения-аутентификатора" width="200" height="200">
-        <p class="mute">Или введите ключ вручную: <code id="secretKey"></code></p>
-        <label for="enrollCode">Код из приложения</label>
+        <img id="qr" alt="Аутентификатор қосымшасына арналған QR-код" width="200" height="200">
+        <p class="mute">Кілтті қолмен енгізу: <code id="secretKey"></code></p>
+        <label for="enrollCode">Қосымшадағы код</label>
         <input id="enrollCode" inputmode="numeric" maxlength="6">
-        <button class="btn" id="enrollConfirm" type="button">Подключить</button>
+        <button class="btn auto" id="enrollConfirm" type="button">Қосу</button>
       </div>
       <p id="secMsg" class="msg" aria-live="polite"></p>
     </div>
 
+    <div id="pMe" class="pane" hidden>
+      <h2>Белсенді сеанстар</h2>
+      <div id="sessions"></div>
+      <div class="h2row"><h2>Менің журналым</h2><button class="btn sec auto" id="csvMe" type="button">CSV жүктеу</button></div>
+      <div class="scroll"><table><thead><tr><th>Уақыт</th><th>Әрекет</th><th>Ресурс</th><th>Құрылғы</th></tr></thead><tbody id="myLog"></tbody></table></div>
+    </div>
+
+    <div id="pDet" class="pane" hidden>
+      <div class="dethead"><h2>Менің тіркелгімнің тәуекел бағасы</h2><img src="img/analyst.webp" alt="Қауіптер картасының жанындағы қауіпсіздік талдаушысы" width="220" height="220"></div>
+      <div class="score"><div id="score">0</div><div class="meter"><div class="track"><i id="marker"></i></div><div class="lbl"><span>0</span><span>40</span><span>70</span><span>100</span></div></div></div>
+      <div id="verdict" class="verdict"></div>
+      <div id="rules"></div>
+      <h2>Шабуылды тексеру</h2>
+      <div class="atk">
+        <div class="card"><img src="img/icons/bot.webp" alt="" width="44" height="44"><h3>Бот: жаппай жүктеу</h3><p class="mute">25 PDF-ті секундына бірнеше рет жүктейді. Детектор тәуекелді 80-ге көтеріп, сеансты тоқтатады, ал ережелер серверде жүктеуге тыйым салады.</p><button class="btn" id="atkBot" type="button">Іске қосу</button></div>
+        <div class="card"><img src="img/icons/key.webp" alt="" width="44" height="44"><h3>Ұрланған құпиясөз</h3><p class="mute">Сайтты инкогнито терезеде немесе телефонда ашып, осы пошта мен құпиясөзбен кіріңіз. Ол құрылғы күтуде қалады, ал мұнда бірден хабарлама шығады.</p><button class="btn sec" id="atkPass" type="button">Сілтемені көшіру</button></div>
+        <div class="card"><img src="img/icons/night.webp" alt="" width="44" height="44"><h3>Басқа шабуылдар</h3><p class="mute">Құпиясөзді іріктеу, басқа елден кіру, ортақ логин. Нақты аккаунтқа зиян келтірмеу үшін олар демо-режимде көрсетіледі.</p><a class="btn sec" href="demo.html#attacks">Демо-режимді ашу</a></div>
+      </div>
+    </div>
+
     <div id="pAdm" class="pane" hidden>
-      <h2>Тревоги детектора</h2>
-      <div class="scroll"><table><thead><tr><th>Время</th><th>Пользователь</th><th>Баллы</th><th>Сработавшие правила</th></tr></thead><tbody id="alerts"></tbody></table></div>
-      <h2>Пользователи</h2>
-      <p class="mute">Смена статуса имитирует данные из учётной системы: «выбыл» мгновенно закрывает доступ к ресурсам.</p>
-      <div class="scroll"><table><thead><tr><th>Почта</th><th>Роль</th><th>Статус</th><th>Действия</th></tr></thead><tbody id="users"></tbody></table></div>
-      <h2>Последние события</h2>
-      <div class="scroll"><table><thead><tr><th>Время</th><th>Пользователь</th><th>Действие</th><th>Ресурс</th></tr></thead><tbody id="allLog"></tbody></table></div>
+      <div class="dashhead"><div><h2>Бақылау орталығы</h2><p class="mute">Барлық көрсеткіш базадан нақты уақытта жаңарады.</p></div><span class="live"><i></i>LIVE</span></div>
+      <div class="kpis">
+        <div class="kpi"><span>Пайдаланушылар</span><b id="kUsers">0</b></div>
+        <div class="kpi ok"><span>Қазір желіде</span><b id="kOnline">0</b></div>
+        <div class="kpi"><span>Тәулікте оқиға</span><b id="kEvents">0</b></div>
+        <div class="kpi bad"><span>Тәулікте дабыл</span><b id="kAlerts">0</b></div>
+        <div class="kpi warn"><span>Тоқтатылған</span><b id="kSusp">0</b></div>
+      </div>
+      <div class="dgrid">
+        <div class="card"><h3>Соңғы 24 сағаттағы оқиғалар</h3><div id="chHours"></div></div>
+        <div class="card"><h3>Дабылдар себептері бойынша</h3><div id="chRules"></div></div>
+        <div class="card"><h3>Кірулер картасы</h3><p class="mute small">Орны уақыт белдеуі бойынша шамамен анықталады. Қызыл нүкте: расталмаған құрылғы немесе пайдаланушыға тән емес белдеу.</p><div id="map"></div></div>
+        <div class="card"><h3>Тікелей лента</h3><ul id="feed" class="feed"></ul></div>
+      </div>
+      <div class="h2row"><h2>Дабылдар</h2><button class="btn sec auto" id="csvAlerts" type="button">CSV жүктеу</button></div>
+      <div class="scroll"><table><thead><tr><th>Уақыт</th><th>Пайдаланушы</th><th>Ұпай</th><th>Себебі</th></tr></thead><tbody id="alerts"></tbody></table></div>
+      <h2>Пайдаланушылар</h2>
+      <p class="mute">Мәртебені өзгерту есеп жүйесінің деректерін имитациялайды: «шықты» қолжетімділікті бірден жабады.</p>
+      <div class="scroll"><table><thead><tr><th>Пошта</th><th>Рөл</th><th>Мәртебе</th><th>Әрекеттер</th></tr></thead><tbody id="users"></tbody></table></div>
+      <div class="h2row"><h2>Аудит журналы</h2><button class="btn sec auto" id="csvAll" type="button">CSV жүктеу</button></div>
+      <p class="mute">Журналды ешкім, тіпті кітапханашы да өзгерте не жоя алмайды. CSV файлын Excel-де ашып, тексерушіге беруге болады.</p>
+      <div class="scroll"><table><thead><tr><th>Уақыт</th><th>Пайдаланушы</th><th>Әрекет</th><th>Ресурс</th><th>Құрылғы</th></tr></thead><tbody id="allLog"></tbody></table></div>
     </div>
   </section>
 </main>
+
+<!-- Ресурсты қарау -->
+<div id="reader" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="rdTitle">
+  <div class="sheet">
+    <button class="x" id="rdClose" type="button" aria-label="Жабу">×</button>
+    <div class="rdhead">
+      <div id="rdCover"></div>
+      <div>
+        <span id="rdKind" class="mute small"></span>
+        <h2 id="rdTitle"></h2>
+        <p id="rdMeta" class="mute"></p>
+        <p id="rdDesc"></p>
+        <div class="acts"><button class="btn auto" id="rdDownload" type="button">Су белгісімен жүктеу</button></div>
+      </div>
+    </div>
+    <div class="page">
+      <div class="wm" id="wm" aria-hidden="true"></div>
+      <h3 id="pgTitle"></h3>
+      <p id="pgText"></p>
+      <p class="mute small" id="pgFoot"></p>
+    </div>
+  </div>
+</div>
 
 <div id="toast" class="toast" role="status" hidden></div>
 <script type="module" src="app.js"></script>
