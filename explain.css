@@ -1,0 +1,100 @@
+/* Түсіндіретін блоктар: сұраныс жолы, қауіп→қорғаныс картасы, аккаунт ұрлау сценарийі, сөздік */
+.xp{--x-ox:var(--ox,#6e1a2a);--x-ox2:var(--ox2,#8e2a3c);--x-pale:var(--pale,#f7eff1);--x-line:var(--line,#e6d8dc);--x-ink:var(--ink,#1d1417);--x-mute:var(--mute,#5e5054);--x-ok:var(--ok,#0f7a4a);--x-bad:var(--bad,#c4162a);--x-warn:var(--warn,#b36b00);--x-bg:var(--bg,#fff);--x-ac:var(--ac,#1f4fff)}
+.xp button{font:inherit;cursor:pointer}
+.xp .xbtn{border:0;border-radius:10px;padding:9px 16px;background:var(--x-ox);color:#fff;font-weight:600}
+.xp .xbtn.sec{background:transparent;color:var(--x-ink);border:1.5px solid var(--x-line)}
+.xp .xbtn:disabled{opacity:.45;cursor:default}
+.xp .xctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+
+/* 1. Сұраныс жолы */
+.xflow .rail{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:18px 0 6px;padding-top:4px}
+.xflow .rail:before{content:"";position:absolute;left:7%;right:7%;top:30px;height:4px;border-radius:4px;background:var(--x-line)}
+.xflow .rail .fill{position:absolute;left:7%;top:30px;height:4px;border-radius:4px;background:var(--x-ox2);width:0;transition:width .5s ease}
+.xflow .st{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:var(--x-mute);padding:0 2px;text-align:center;font-size:13px;line-height:1.25}
+.xflow .st i{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--x-bg);border:2.5px solid var(--x-line);font-style:normal;font-size:24px;transition:transform .25s,border-color .25s,background .25s;z-index:1}
+.xflow .st.done i{border-color:var(--x-ox2)}
+.xflow .st.on{color:var(--x-ink);font-weight:700}
+.xflow .st.on i{border-color:var(--x-ox2);background:var(--x-pale);transform:scale(1.12);box-shadow:0 0 0 6px color-mix(in srgb,var(--x-ox2) 18%,transparent)}
+.xflow .st.stop i{border-color:var(--x-bad);background:color-mix(in srgb,var(--x-bad) 14%,var(--x-bg))}
+.xflow .card3{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px;margin-top:16px}
+.xflow .c{border:1px solid var(--x-line);border-radius:14px;padding:14px 16px;background:var(--x-bg);animation:xin .35s ease}
+.xflow .c h4{margin:0 0 6px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--x-mute)}
+.xflow .c p{margin:0;font-size:15px}
+.xflow .c.main{border-left:4px solid var(--x-ox2)}
+.xflow .c.main b{display:block;font-size:19px;margin-bottom:4px;font-family:Literata,Georgia,serif}
+.xflow .c.atk{border-left:4px solid var(--x-bad)}
+.xflow .c.log{border-left:4px solid var(--x-ac)}
+.xflow .c.log code{font-size:12.5px;background:var(--x-pale);padding:6px 8px;border-radius:8px;display:block;margin-top:6px;white-space:pre-wrap}
+.xflow .who{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.xflow .who button{border:1.5px solid var(--x-line);background:var(--x-bg);color:var(--x-ink);border-radius:99px;padding:6px 14px;font-size:14px}
+.xflow .who button.on{border-color:var(--x-ox2);background:var(--x-pale);font-weight:600}
+.xflow .verdict{margin-top:12px;padding:12px 16px;border-radius:12px;font-weight:600;display:none}
+.xflow .verdict.show{display:block;animation:xin .35s ease}
+.xflow .verdict.ok{background:color-mix(in srgb,var(--x-ok) 13%,var(--x-bg));color:var(--x-ok)}
+.xflow .verdict.bad{background:color-mix(in srgb,var(--x-bad) 12%,var(--x-bg));color:var(--x-bad)}
+@media(max-width:820px){.xflow .rail{grid-template-columns:repeat(7,74px);overflow-x:auto;padding-bottom:6px}.xflow .rail:before,.xflow .rail .fill{display:none}.xflow .card3{grid-template-columns:1fr}}
+
+/* 2. Қауіп → қорғаныс картасы */
+.xmap .cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,4vw,60px);margin-top:16px;position:relative}
+.xmap h4{margin:0 0 8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--x-mute)}
+.xmap ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.xmap li button{width:100%;text-align:left;border:1.5px solid var(--x-line);background:var(--x-bg);color:var(--x-ink);border-radius:12px;padding:9px 12px;display:flex;gap:10px;align-items:center;transition:opacity .2s,border-color .2s,background .2s,transform .2s}
+.xmap li button .n{flex:none;display:grid;place-items:center;min-width:26px;height:26px;border-radius:8px;background:var(--x-pale);font-size:13px;font-weight:700}
+.xmap .thr li button .n{color:var(--x-bad)}
+.xmap .ctl li button .n{color:var(--x-ok)}
+.xmap .cols.act li button{opacity:.32}
+.xmap .cols.act li button.hl{opacity:1;border-color:var(--x-ok);background:color-mix(in srgb,var(--x-ok) 9%,var(--x-bg))}
+.xmap .cols.act .thr li button.hl{border-color:var(--x-bad);background:color-mix(in srgb,var(--x-bad) 8%,var(--x-bg))}
+.xmap .cols.act li button.src{opacity:1;transform:translateX(4px);border-color:var(--x-ox2);background:var(--x-pale);font-weight:600}
+.xmap .ctl li button.src{transform:translateX(-4px)}
+.xmap .hint{margin-top:14px;min-height:3em;padding:12px 16px;border-radius:12px;background:var(--x-pale);font-size:15px}
+.xmap svg.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.xmap svg.wires path{fill:none;stroke:var(--x-ox2);stroke-width:2;opacity:.55;stroke-dasharray:500;stroke-dashoffset:500;animation:xdraw .6s ease forwards}
+@media(max-width:700px){.xmap svg.wires{display:none}.xmap li button{font-size:14px}}
+
+/* 3. Аккаунт ұрлау: бүгін vs жаңа жүйемен */
+.xsteal .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.xsteal .col{border-radius:16px;padding:16px;border:1px solid var(--x-line);background:var(--x-bg)}
+.xsteal .col.old{border-top:5px solid var(--x-bad)}
+.xsteal .col.new{border-top:5px solid var(--x-ok)}
+.xsteal .col h3{margin:0 0 10px;font-size:19px}
+.xsteal ol{list-style:none;margin:0;padding:0 0 0 18px;border-left:2px dashed var(--x-line);display:grid;gap:10px}
+.xsteal li{position:relative;opacity:.18;transition:opacity .4s,transform .4s;transform:translateY(4px)}
+.xsteal li.on{opacity:1;transform:none}
+.xsteal li:before{content:"";position:absolute;left:-25px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--x-line)}
+.xsteal li.on.r:before{background:var(--x-bad)}.xsteal li.on.g:before{background:var(--x-ok)}.xsteal li.on.y:before{background:var(--x-warn)}
+.xsteal li time{display:block;font-size:12.5px;font-weight:700;color:var(--x-mute)}
+.xsteal li p{margin:0;font-size:15px}
+.xsteal .push{margin-top:4px;display:inline-block;background:var(--x-pale);border:1px solid var(--x-line);border-radius:12px;padding:8px 12px;font-size:13.5px}
+.xsteal .sum{margin-top:12px;padding:10px 14px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .4s}
+.xsteal .sum.on{opacity:1}
+.xsteal .old .sum{background:color-mix(in srgb,var(--x-bad) 12%,var(--x-bg));color:var(--x-bad)}
+.xsteal .new .sum{background:color-mix(in srgb,var(--x-ok) 13%,var(--x-bg));color:var(--x-ok)}
+@media(max-width:760px){.xsteal .two{grid-template-columns:1fr}}
+
+/* 4. Сөздік */
+.xgl .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.xgl input{flex:1 1 240px;font:inherit;padding:10px 14px;border-radius:12px;border:1.5px solid var(--x-line);background:var(--x-bg);color:var(--x-ink)}
+.xgl .chips button{border:1.5px solid var(--x-line);background:var(--x-bg);color:var(--x-ink);border-radius:99px;padding:6px 12px;font-size:14px}
+.xgl .chips button.on{background:var(--x-ox);border-color:var(--x-ox);color:#fff}
+.xgl .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:14px}
+.xgl .t{border:1px solid var(--x-line);border-radius:14px;padding:12px 14px;background:var(--x-bg);animation:xin .3s ease}
+.xgl .t b{font-family:Literata,Georgia,serif;font-size:17px}
+.xgl .t .tag{float:right;font-size:11.5px;font-weight:700;color:var(--x-mute);text-transform:uppercase;letter-spacing:.06em}
+.xgl .t p{margin:6px 0 0;font-size:14.5px}
+.xgl .t .an{color:var(--x-mute);font-size:13.5px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--x-line)}
+.xgl .empty{color:var(--x-mute);padding:12px 0}
+
+/* Жүзетін «?» сөздік батырмасы */
+.xfab{position:fixed;right:18px;bottom:18px;z-index:60;width:52px;height:52px;border-radius:50%;border:0;background:var(--ox,#6e1a2a);color:#fff;font:700 22px Literata,Georgia,serif;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
+.xdrawer{position:fixed;inset:0 0 0 auto;width:min(460px,100%);z-index:61;background:var(--bg,#fff);color:var(--ink,#1d1417);box-shadow:-10px 0 40px rgba(0,0,0,.25);padding:18px 18px 30px;overflow-y:auto;transform:translateX(105%);transition:transform .3s ease}
+.xdrawer.open{transform:none}
+.xdrawer .xhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.xdrawer .xhead h3{margin:0;font-family:Literata,Georgia,serif}
+.xdrawer .xhead button{border:0;background:none;font-size:26px;color:inherit;cursor:pointer}
+.xdrawer .xgl .grid{grid-template-columns:1fr}
+.xprog{position:fixed;left:0;top:0;height:3px;background:#ffb3c1;z-index:70;width:0}
+
+@keyframes xin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes xdraw{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.xp *{animation:none!important;transition:none!important}}

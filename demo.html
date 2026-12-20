@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600;7..72,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="demo.css">
+<link rel="stylesheet" href="explain.css">
 </head>
 <body>
 <header class="top">
@@ -31,9 +32,25 @@
   </section>
 
   <div class="tabs big" role="tablist">
+    <button data-t="dHow" type="button">Қалай жұмыс істейді</button>
     <button data-t="dCat" class="on" type="button">Каталог</button>
     <button data-t="dAtk" type="button">Шабуылдар</button>
     <button data-t="dAdm" id="admTab" type="button">Бақылау орталығы</button>
+  </div>
+
+  <!-- Түсіндірме -->
+  <div id="dHow" class="pane" hidden>
+    <h2>Бір сұраныстың жолы</h2>
+    <p class="mute">Кім кіретінін таңдап, қадамдарды басыңыз: бұзушы қай тексерісте тоқтайтыны көрінеді.</p>
+    <div data-xp="flow"></div>
+    <h2>Біреу аккаунтыңызға басқа құрылғыдан кірсе</h2>
+    <p class="mute">Сол жақта тек құпиясөзі бар қазіргі жүйе, оң жақта осы демодағы жүйе.</p>
+    <div data-xp="steal"></div>
+    <h2>Қауіп пен қорғаныс картасы</h2>
+    <p class="mute">Қауіпті немесе шараны басыңыз.</p>
+    <div data-xp="map"></div>
+    <h2>Сөздік</h2>
+    <div data-xp="glossary"></div>
   </div>
 
   <!-- Каталог -->
@@ -95,6 +112,7 @@
   <small id="phAuto" class="mute"></small>
 </div>
 <div id="toast" class="toast" role="status" hidden></div>
+<script src="explain.js" data-fab></script>
 <script type="module" src="demo.js"></script>
 </body>
 </html>
