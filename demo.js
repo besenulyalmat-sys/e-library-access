@@ -95,7 +95,7 @@ function renderRoles() {
   $("roles").innerHTML = Object.keys(PERSONAS).map(r => {
     const p = PERSONAS[r];
     return `<button class="rolecard ${me.role === r ? "on" : ""}" data-role="${r}" role="radio" aria-checked="${me.role === r}" type="button">
-      <img src="img/icons/${{ student: "key", master: "document", faculty: "role", librarian: "shield" }[r]}.webp" alt="" width="40" height="40">
+      <img src="${{ student: "key", master: "document", faculty: "role", librarian: "shield" }[r]}.webp" alt="" width="40" height="40">
       <span><b>${ROLES[r]}</b><small>${esc(p.name)}</small></span></button>`;
   }).join("");
   $("who").innerHTML = `<span class="pill">${esc(me.name)}</span><span class="pill">${ROLES[me.role]}</span>`;
@@ -158,7 +158,7 @@ const ATTACKS = [
   { id: "share", icon: "role", title: "Ортақ логин", sub: "Бір аккаунтпен төрт қаладан бір мезгілде кіру", run: atkShare }
 ];
 let running = false, score = 0;
-$("atkList").innerHTML = ATTACKS.map(a => `<button class="atkbtn" data-atk="${a.id}" type="button"><img src="img/icons/${a.icon}.webp" alt="" width="40" height="40"><span><b>${a.title}</b><small>${a.sub}</small></span><i class="done" aria-hidden="true"></i></button>`).join("");
+$("atkList").innerHTML = ATTACKS.map(a => `<button class="atkbtn" data-atk="${a.id}" type="button"><img src="${a.icon}.webp" alt="" width="40" height="40"><span><b>${a.title}</b><small>${a.sub}</small></span><i class="done" aria-hidden="true"></i></button>`).join("");
 $("atkList").addEventListener("click", e => { const b = e.target.closest("[data-atk]"); if (b) runAttack(b.dataset.atk); });
 $("runAll").onclick = async () => { for (const a of ATTACKS) { if (!(await runAttack(a.id))) break; await sleep(1200); } };
 

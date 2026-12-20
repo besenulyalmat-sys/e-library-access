@@ -371,7 +371,7 @@ function renderCatalog() {
   const dlToday = myEvents.filter(e => e.type === "download" && e.at && new Date(e.at.toMillis()).toDateString() === new Date().toDateString()).length;
   $("hello").textContent = "Кітапханаға қош келдіңіз";
   $("heroInfo").textContent = `Сіз «${ROLES[profile.role]}» ретінде кірдіңіз. Әр ашу мен жүктеу сіздің атыңызбен және құрылғыңызбен белгіленеді.`;
-  const st = (ic, n, t) => `<div><img src="img/icons/${ic}.webp" alt=""><b>${n}</b><span>${t}</span></div>`;
+  const st = (ic, n, t) => `<div><img src="${ic}.webp" alt=""><b>${n}</b><span>${t}</span></div>`;
   $("stats").innerHTML = st("document", CATALOG.filter(r => r.roles.includes(profile.role)).length, "рөліңізге қолжетімді") + st("analytics", dlToday, "бүгін жүктелді") + st("shield", myDevices.filter(d => d.state === "trusted").length, "сенімді құрылғы");
 }
 
@@ -487,7 +487,7 @@ function runDetector() {
       : ["var(--ok)", "Норма: оқиғалар тек журналға жазылады"];
   $("verdict").style.background = v[0]; $("verdict").textContent = v[1];
   const RI = { "Жүктеу көлемі": "analytics", "Бот ырғағы": "bot", "Жүйелі айналып өту": "night", "Бір мезгілдегі сеанстар": "phone", "Құрылғылар саны": "phone", "Жаңа құрылғылардан кіру әрекеттері": "key", "«Шықты» мәртебесі": "role" };
-  $("rules").innerHTML = rules.map(r => `<div class="rule ${r[2] ? "on" : ""}"><div class="ri"><img src="img/icons/${RI[r[0]] || "shield"}.webp" alt=""><div>${r[0]}<small>${esc(r[1])}</small></div></div><b>${r[2] ? "+" + r[3] : "0"}</b></div>`).join("");
+  $("rules").innerHTML = rules.map(r => `<div class="rule ${r[2] ? "on" : ""}"><div class="ri"><img src="${RI[r[0]] || "shield"}.webp" alt=""><div>${r[0]}<small>${esc(r[1])}</small></div></div><b>${r[2] ? "+" + r[3] : "0"}</b></div>`).join("");
   if (score >= 70 && profile.status === "active" && !suspended() && now - lastAlertAt > 60000) {
     lastAlertAt = now;
     addDoc(collection(db, "alerts"), { uid: user.uid, email: user.email, score, rules: rules.filter(r => r[2]).map(r => r[0]), device: DEVICE, at: serverTimestamp() }).catch(() => { });
