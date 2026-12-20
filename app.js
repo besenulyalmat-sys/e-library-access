@@ -121,10 +121,25 @@ $("logout1").onclick = () => logout();
 $("logout2").onclick = () => logout();
 const cs = ["c1", "c2", "c3"];
 cs.forEach(c => $(c).onchange = () => $("consentBtn").disabled = !cs.every(x => $(x).checked));
-$("consentBtn").onclick = async () => { await updateDoc(uref(), { consentAt: serverTimestamp() }); profile.consentAt = true; checkDevice(); };
+$("consentBtn").onclick = async () => { try { await updateDoc(uref(), { consentAt: serverTimestamp() }); profile.consentAt = true; await checkDevice(); } catch (e) { fatal(e); } };
 
 // ---------- Бағыттау ----------
-onAuthStateChanged(auth, u => route(u));
+onAuthStateChanged(auth, u => route(u).catch(fatal));
+
+// Қате болса бос бет емес, түсінікті хабарлама көрсетіледі
+function fatal(e) {
+  console.error(e);
+  const perm = e && (e.code === "permission-denied" || /permission/i.test(e.message || ""));
+  let box = $("vFatal");
+  if (!box) { box = document.createElement("section"); box.id = "vFatal"; box.className = "view card narrow"; document.querySelector("main").append(box); if (!VIEWS.includes("vFatal")) VIEWS.push("vFatal"); }
+  box.innerHTML = `<h2>Қосымша жүктелмеді</h2>
+    <p>${perm ? "Firestore сұранысты қабылдамады (<code>permission-denied</code>). Көбіне бұл Firebase консоліндегі ережелер ескі екенін білдіреді: <b>Firestore → Rules</b> бөліміне <code>firestore.rules</code> файлының соңғы нұсқасын қойып, <b>Publish</b> басыңыз." : "Күтпеген қате болды. Бетті жаңартып көріңіз."}</p>
+    <p class="mute small">Техникалық мәлімет: <code>${esc((e && (e.code || "") + " " + (e.message || "")) || String(e))}</code></p>
+    <div class="acts"><button class="btn" type="button" id="fatalReload">Бетті жаңарту</button><button class="btn sec" type="button" id="fatalOut">Шығу</button></div>`;
+  $("fatalReload").onclick = () => location.reload();
+  $("fatalOut").onclick = () => logout();
+  show("vFatal");
+}
 
 async function route(u) {
   stopListeners(); started = false;
@@ -139,7 +154,7 @@ async function route(u) {
   profile = snap.data();
   renderWho();
   if (!profile.consentAt) { show("vConsent"); return; }
-  checkDevice();
+  await checkDevice();
 }
 
 // ---------- Құрылғыны тексеру ----------
@@ -163,10 +178,10 @@ async function checkDevice() {
   }
   unsub.push(onSnapshot(ref, s => {
     const st = s.data()?.state;
-    if (st === "trusted") { if (!started) startApp(); }
+    if (st === "trusted") { if (!started) startApp().catch(fatal); }
     else if (st === "revoked") { stopListeners(); signOut(auth); setTimeout(() => msg("authMsg", "Бұл құрылғыны аккаунт иесі бұғаттады. Егер бұл қате болса, кітапханаға хабарласыңыз.", "err"), 300); }
     else showPending();
-  }));
+  }, fatal));
 }
 
 function showPending() {
